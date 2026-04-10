@@ -61,7 +61,7 @@ public class HomeController : Controller
         _context.Appointments.Add(appointment);
         await _context.SaveChangesAsync();
 
-        appointment.AppointmentReference = $"APT-{DateTime.UtcNow:yyyyMMdd}-{appointment.Id:D3}";
+        appointment.AppointmentReference = AppointmentReferenceGenerator.Generate(DateTime.UtcNow, appointment.Id);
         await _context.SaveChangesAsync();
 
         return RedirectToAction(nameof(Confirmation), new { id = appointment.Id });
