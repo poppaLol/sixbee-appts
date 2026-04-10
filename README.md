@@ -17,3 +17,5 @@ Obviously this is not a secure admin password, but for the exercise this is fine
 
 ## CS MVC App
 Located under src/SixBee.Appointments as a single app to interface with the DB - trade off of a three tier system for a basic MVC app.
+
+## Appointment List Done (approx 1h used)
