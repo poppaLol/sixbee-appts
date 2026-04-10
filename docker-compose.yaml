@@ -1,7 +1,8 @@
 services:
   postgres:
     image: postgres:17.4
-    container_name: sixbee-postgres
+    container_name: sixbee-db
+    restart: unless-stopped
     environment:
       POSTGRES_DB: sixbee
       POSTGRES_USER: sixbee
@@ -11,6 +12,26 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./db/init:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sixbee -d sixbee"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  web:
+    build:
+      context: .
+      dockerfile: src/SixBee.Appointments/Dockerfile
+    container_name: sixbee-web
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__DefaultConnection: Host=postgres;Port=5432;Database=sixbee;Username=sixbee;Password=sixbee
+    ports:
+      - "8080:8080"
 
 volumes:
   postgres_data:
