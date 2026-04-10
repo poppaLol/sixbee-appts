@@ -1,5 +1,4 @@
 using SixBee.Appointments.Utils;
-using Xunit;
 
 namespace SixBee.Appointments.Tests;
 
