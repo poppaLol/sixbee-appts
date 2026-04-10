@@ -1,0 +1,12 @@
+@{
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+<h1>Admin Dashboard</h1>
+
+<p>You are logged in as @User.Identity?.Name</p>
+
+<form method="post" asp-action="Logout">
+    @Html.AntiForgeryToken()
+    <button type="submit">Logout</button>
+</form>
