@@ -1,11 +1,16 @@
 # Docker Compose / Postgres Notes
 
+NB - Developed using .NET using Ubuntu 25.10 as developer workstation
+As I progressed this caused me some issues (e.g. https://github.com/npgsql/npgsql/issues/5987).
+I did some initial discovery work with stringly typed queries - and wanted to refactor to EF.
+I resolved the above by removing Npgsql 10.0.2, and using the inbuilt transitive deps for EF.PostgreSQL
+
 ## Admin User
-The following can be used to generate a new secure hash for an
+The following can be used to generate a new secure hash for an 
 admin user.
 
 `python3 -c "import bcrypt; print(bcrypt.hashpw(b'A5ecure5tringMaybe', bcrypt.gensalt()).decode())"`
-`$2b$12$J8hN8oR4sOF79NwFIJGMW.MuhHcZtsFJvYuokkyxCF/YezR.Nq1Ei`
+Example output: `$2b$12$J8hN8oR4sOF79NwFIJGMW.MuhHcZtsFJvYuokkyxCF/YezR.Nq1Ei`
 
 ## Database Connection:
 With the current code the DB connection string is:

@@ -17,15 +17,18 @@
     <thead>
         <tr>
             <th>Name</th>
-            <th>Date & Time</th>
+            <th>Date &amp; Time</th>
             <th>Description</th>
             <th>Contact</th>
             <th>Email</th>
             <th>Approved</th>
+            <th>Actions</th>
         </tr>
     </thead>
     <tbody>
-        @foreach (var appt in Model)
+    @if (Model.Any())
+    {
+        foreach (var appt in Model)
         {
             <tr style="background-color:@(appt.Approved ? "#d4edda" : "white")">
                 <td>@appt.Name</td>
@@ -34,7 +37,39 @@
                 <td>@appt.ContactNumber</td>
                 <td>@appt.Email</td>
                 <td>@(appt.Approved ? "✔" : "Pending")</td>
+                <td>
+                    @if (!appt.Approved)
+                    {
+                        <form method="post"
+                              asp-action="Approve"
+                              asp-route-id="@appt.Id"
+                              style="display:inline;">
+                            @Html.AntiForgeryToken()
+                            <button type="submit">Approve</button>
+                        </form>
+                    }
+
+                    <a asp-action="Edit"
+                       asp-route-id="@appt.Id"
+                       style="margin-left: 0.5rem;">Edit</a>
+
+                    <form method="post"
+                          asp-action="Delete"
+                          asp-route-id="@appt.Id"
+                          style="display:inline; margin-left: 0.5rem;"
+                          onsubmit="return confirm('Delete this appointment?');">
+                        @Html.AntiForgeryToken()
+                        <button type="submit">Delete</button>
+                    </form>
+                </td>
             </tr>
         }
+    }
+    else
+    {
+        <tr>
+            <td colspan="7">No appointments found.</td>
+        </tr>
+    }
     </tbody>
 </table>

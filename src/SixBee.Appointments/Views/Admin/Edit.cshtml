@@ -1,0 +1,54 @@
+@model SixBee.Appointments.Models.Appointment
+
+@{
+    ViewData["Title"] = "Edit Appointment";
+}
+
+<h1>Edit Appointment</h1>
+
+<p>
+    <a asp-action="Dashboard">Back to dashboard</a>
+</p>
+
+<form method="post" asp-action="Edit" asp-route-id="@Model.Id">
+    @Html.AntiForgeryToken()
+
+    <div style="margin-bottom: 1rem;">
+        <label asp-for="Name"></label><br />
+        <input asp-for="Name" />
+        <span asp-validation-for="Name" style="color:red;"></span>
+    </div>
+
+    <div style="margin-bottom: 1rem;">
+        <label asp-for="AppointmentDateTime"></label><br />
+        <input asp-for="AppointmentDateTime" type="datetime-local"
+               value="@Model.AppointmentDateTime.ToString("yyyy-MM-ddTHH:mm")" />
+        <span asp-validation-for="AppointmentDateTime" style="color:red;"></span>
+    </div>
+
+    <div style="margin-bottom: 1rem;">
+        <label asp-for="Description"></label><br />
+        <textarea asp-for="Description" rows="4" cols="50"></textarea>
+        <span asp-validation-for="Description" style="color:red;"></span>
+    </div>
+
+    <div style="margin-bottom: 1rem;">
+        <label asp-for="ContactNumber"></label><br />
+        <input asp-for="ContactNumber" />
+        <span asp-validation-for="ContactNumber" style="color:red;"></span>
+    </div>
+
+    <div style="margin-bottom: 1rem;">
+        <label asp-for="Email"></label><br />
+        <input asp-for="Email" />
+        <span asp-validation-for="Email" style="color:red;"></span>
+    </div>
+
+    <button type="submit">Save Changes</button>
+</form>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

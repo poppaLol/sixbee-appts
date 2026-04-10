@@ -3,19 +3,20 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Npgsql;
+using Microsoft.EntityFrameworkCore;
 using SixBee.Appointments.Data;
 using SixBee.Appointments.Models;
+using SixBee.Appointments.Utils;
 
 namespace SixBee.Appointments.Controllers;
 
 public class AdminController : Controller
 {
-    private readonly SixBeeDb _db;
+    private readonly AppDbContext _context;
 
-    public AdminController(SixBeeDb db)
+    public AdminController(AppDbContext context)
     {
-        _db = db;
+        _context = context;
     }
 
     [HttpGet("/admin/login")]
@@ -40,25 +41,8 @@ public class AdminController : Controller
             return View(model);
         }
 
-        AdminUser? user = null;
-
-        await using var conn = _db.OpenConnection();
-        await using var cmd = new NpgsqlCommand(
-            "SELECT id, email, password_hash FROM admin_users WHERE email = @email LIMIT 1",
-            conn
-        );
-        cmd.Parameters.AddWithValue("email", model.Email);
-
-        await using var reader = await cmd.ExecuteReaderAsync();
-        if (await reader.ReadAsync())
-        {
-            user = new AdminUser
-            {
-                Id = reader.GetInt64(0),
-                Email = reader.GetString(1),
-                PasswordHash = reader.GetString(2)
-            };
-        }
+        var user = await _context.AdminUsers
+            .FirstOrDefaultAsync(x => x.Email == model.Email);
 
         if (user is null || !BCrypt.Net.BCrypt.Verify(model.Password, user.PasswordHash))
         {
@@ -87,46 +71,9 @@ public class AdminController : Controller
     [HttpGet("/admin")]
     public async Task<IActionResult> Dashboard()
     {
-        var appointments = new List<Appointment>();
-
-        await using var conn = _db.OpenConnection();
-
-        await using var cmd = new NpgsqlCommand(@"
-        SELECT 
-            id,
-            name,
-            appointment_datetime,
-            description,
-            contact_number,
-            email,
-            approved,
-            approved_at,
-            approved_by,
-            created_at,
-            updated_at
-        FROM appointments
-        ORDER BY appointment_datetime ASC
-    ", conn);
-
-        await using var reader = await cmd.ExecuteReaderAsync();
-
-        while (await reader.ReadAsync())
-        {
-            appointments.Add(new Appointment
-            {
-                Id = reader.GetInt64(0),
-                Name = reader.GetString(1),
-                AppointmentDateTime = reader.GetDateTime(2),
-                Description = reader.GetString(3),
-                ContactNumber = reader.GetString(4),
-                Email = reader.GetString(5),
-                Approved = reader.GetBoolean(6),
-                ApprovedAt = reader.IsDBNull(7) ? null : reader.GetDateTime(7),
-                ApprovedBy = reader.IsDBNull(8) ? null : reader.GetInt64(8),
-                CreatedAt = reader.GetDateTime(9),
-                UpdatedAt = reader.GetDateTime(10)
-            });
-        }
+        var appointments = await _context.Appointments
+            .OrderBy(x => x.AppointmentDateTime)
+            .ToListAsync();
 
         return View(appointments);
     }
@@ -138,5 +85,88 @@ public class AdminController : Controller
     {
         await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
         return RedirectToAction(nameof(Login));
+    }
+    [Authorize]
+    [HttpPost("/admin/appointments/approve/{id:long}")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Approve(long id)
+    {
+        var appointment = await _context.Appointments.FindAsync(id);
+        if (appointment is null)
+        {
+            return NotFound();
+        }
+
+        appointment.Approved = true;
+        appointment.ApprovedAt = DateTime.UtcNow;
+
+        var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+        if (long.TryParse(userIdClaim, out var userId))
+        {
+            appointment.ApprovedBy = userId;
+        }
+
+        appointment.UpdatedAt = DateTime.UtcNow;
+
+        await _context.SaveChangesAsync();
+        return RedirectToAction(nameof(Dashboard));
+    }
+
+    [Authorize]
+    [HttpPost("/admin/appointments/delete/{id:long}")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Delete(long id)
+    {
+        var appointment = await _context.Appointments.FindAsync(id);
+        if (appointment is null)
+        {
+            return NotFound();
+        }
+
+        _context.Appointments.Remove(appointment);
+        await _context.SaveChangesAsync();
+
+        return RedirectToAction(nameof(Dashboard));
+    }
+
+    [Authorize]
+    [HttpGet("/admin/appointments/edit/{id:long}")]
+    public async Task<IActionResult> Edit(long id)
+    {
+        var appointment = await _context.Appointments.FindAsync(id);
+        if (appointment is null)
+        {
+            return NotFound();
+        }
+
+        return View(appointment);
+    }
+
+    [Authorize]
+    [HttpPost("/admin/appointments/edit/{id:long}")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Edit(long id, Appointment model)
+    {
+        if (!ModelState.IsValid)
+        {
+            return View(model);
+        }
+
+        var appointment = await _context.Appointments.FindAsync(id);
+        if (appointment is null)
+        {
+            return NotFound();
+        }
+
+        appointment.Name = model.Name;
+        appointment.AppointmentDateTime = DateTimeHelper.UkLocalToUtc(model.AppointmentDateTime);
+        appointment.Description = model.Description;
+        appointment.ContactNumber = model.ContactNumber;
+        appointment.Email = model.Email;
+        appointment.UpdatedAt = DateTime.UtcNow;
+
+        await _context.SaveChangesAsync();
+
+        return RedirectToAction(nameof(Dashboard));
     }
 }
