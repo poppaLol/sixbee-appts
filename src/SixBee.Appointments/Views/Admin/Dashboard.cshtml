@@ -23,8 +23,8 @@
         </form>
     </div>
 
-    <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-        <div class="overflow-x-auto">
+    <div class="rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div class="overflow-x-auto overflow-y-visible">
             <table class="min-w-full divide-y divide-slate-200 text-sm">
                 <thead class="bg-slate-50">
                     <tr class="text-left text-slate-600">
@@ -39,78 +39,107 @@
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100 bg-white">
-                @if (Model.Any())
-                {
-                    foreach (var appt in Model)
+                    @if (Model.Any())
                     {
-                        <tr class="@(appt.Approved ? "bg-emerald-50" : "bg-white")">
-                            <td class="px-4 py-3 font-medium text-slate-900">@appt.AppointmentReference</td>
-                            <td class="px-4 py-3 text-slate-700">@appt.Name</td>
-                            <td class="px-4 py-3 text-slate-700">
-                                @DateTimeHelper.UtcToUkLocal(appt.AppointmentDateTime).ToString("dd MMM yyyy HH:mm")
-                            </td>
-                            <td class="px-4 py-3 text-slate-700">@appt.Description</td>
-                            <td class="px-4 py-3 text-slate-700">@appt.ContactNumber</td>
-                            <td class="px-4 py-3 text-slate-700">@appt.Email</td>
-                            <td class="px-4 py-3">
-                                @if (appt.Approved)
-                                {
-                                    <span class="inline-flex rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-medium text-emerald-700">
-                                        Approved
-                                    </span>
-                                }
-                                else
-                                {
-                                    <span class="inline-flex rounded-full bg-amber-100 px-2.5 py-1 text-xs font-medium text-amber-700">
-                                        Pending
-                                    </span>
-                                }
-                            </td>
-                            <td class="px-4 py-3">
-                                <div class="flex flex-wrap items-center gap-2">
-                                    @if (!appt.Approved)
+                        foreach (var appt in Model)
+                        {
+                            <tr class="@(appt.Approved ? "bg-emerald-50" : "bg-white")">
+                                <td class="px-4 py-3 font-medium text-slate-900">@appt.AppointmentReference</td>
+                                <td class="px-4 py-3 text-slate-700">@appt.Name</td>
+                                <td class="px-4 py-3 text-slate-700">
+                                    @DateTimeHelper.UtcToUkLocal(appt.AppointmentDateTime).ToString("dd MMM yyyy HH:mm")
+                                </td>
+                                <td class="px-4 py-3 text-slate-700">@appt.Description</td>
+                                <td class="px-4 py-3 text-slate-700">@appt.ContactNumber</td>
+                                <td class="px-4 py-3 text-slate-700">@appt.Email</td>
+                                <td class="px-4 py-3">
+                                    @if (appt.Approved)
                                     {
-                                        <form method="post" asp-action="Approve" asp-route-id="@appt.Id" class="inline">
-                                            @Html.AntiForgeryToken()
-                                            <button type="submit"
-                                                    class="inline-flex items-center rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-700">
-                                                Approve
-                                            </button>
-                                        </form>
+                                        <span
+                                            class="inline-flex rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-medium text-emerald-700">
+                                            Approved
+                                        </span>
                                     }
-
-                                    <a asp-action="Edit"
-                                       asp-route-id="@appt.Id"
-                                       class="inline-flex items-center rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50">
-                                        Edit
-                                    </a>
-
-                                    <form method="post"
-                                          asp-action="Delete"
-                                          asp-route-id="@appt.Id"
-                                          class="inline"
-                                          onsubmit="return confirm('Delete this appointment?');">
-                                        @Html.AntiForgeryToken()
-                                        <button type="submit"
-                                                class="inline-flex items-center rounded-lg bg-red-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-red-700">
-                                            Delete
+                                    else
+                                    {
+                                        <span
+                                            class="inline-flex rounded-full bg-amber-100 px-2.5 py-1 text-xs font-medium text-amber-700">
+                                            Pending
+                                        </span>
+                                    }
+                                </td>
+                                <td class="px-4 py-3 text-right">
+                                    <div class="relative inline-block text-left">
+                                        <button type="button" onclick="toggleMenu(@appt.Id)"
+                                                class="inline-flex items-center rounded-lg border border-slate-300 bg-white px-2 py-1 text-sm text-slate-700 shadow-sm hover:bg-slate-50">
+                                            <span class="text-lg leading-none">⋯</span>
                                         </button>
-                                    </form>
-                                </div>
+
+                                        <div id="menu-@appt.Id"
+                                             class="hidden fixed z-50 w-36 rounded-xl border border-slate-200 bg-white shadow-lg">
+            
+                                            <div class="py-1 text-sm">
+
+                                                @if (!appt.Approved)
+                                                {
+                                                    <form method="post" asp-action="Approve" asp-route-id="@appt.Id">
+                                                        @Html.AntiForgeryToken()
+                                                        <button type="submit"
+                                                                class="block w-full px-4 py-2 text-left text-slate-700 hover:bg-slate-100">
+                                                            Approve
+                                                        </button>
+                                                    </form>
+                                                }
+
+                                                <a asp-action="Edit" asp-route-id="@appt.Id"
+                                                       class="block px-4 py-2 text-slate-700 hover:bg-slate-100">
+                                                    Edit
+                                                </a>
+
+                                                <form method="post" asp-action="Delete" asp-route-id="@appt.Id"
+                                                      onsubmit="return confirm('Delete this appointment?');">
+                                                    @Html.AntiForgeryToken()
+                                                    <button type="submit"
+                                                            class="block w-full px-4 py-2 text-left text-red-600 hover:bg-red-50">
+                                                        Delete
+                                                    </button>
+                                                </form>
+
+                                            </div>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="8" class="px-4 py-8 text-center text-slate-500">
+                                No appointments found.
                             </td>
                         </tr>
                     }
-                }
-                else
-                {
-                    <tr>
-                        <td colspan="8" class="px-4 py-8 text-center text-slate-500">
-                            No appointments found.
-                        </td>
-                    </tr>
-                }
                 </tbody>
             </table>
         </div>
     </div>
 </div>
+
+@section Scripts {
+    <script>
+        function toggleMenu(id) {
+            const menu = document.getElementById(`menu-${id}`);
+            menu.classList.toggle('hidden');
+        }
+
+        // close all menus when clicking outside
+        document.addEventListener('click', function (e) {
+            document.querySelectorAll('[id^="menu-"]').forEach(menu => {
+                if (!menu.parentElement.contains(e.target)) {
+                    menu.classList.add('hidden');
+                }
+            });
+        });
+    </script>
+}
