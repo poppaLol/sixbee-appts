@@ -1,31 +1,86 @@
-using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
+using SixBee.Appointments.Data;
 using SixBee.Appointments.Models;
+using SixBee.Appointments.Utils;
 
 namespace SixBee.Appointments.Controllers;
 
 public class HomeController : Controller
 {
-    private readonly ILogger<HomeController> _logger;
+    private readonly AppDbContext _context;
 
-    public HomeController(ILogger<HomeController> logger)
+    public HomeController(AppDbContext context)
     {
-        _logger = logger;
+        _context = context;
     }
 
+    [HttpGet("/")]
     public IActionResult Index()
     {
-        return View();
+        var nowUk = DateTimeHelper.UtcToUkLocal(DateTime.UtcNow);
+
+        // Round to next 60 minutes
+        var rounded = new DateTime(
+            nowUk.Year,
+            nowUk.Month,
+            nowUk.Day,
+            nowUk.Hour,
+            nowUk.Minute / 15 * 15,
+            0
+        ).AddMinutes(60);
+        
+        return View(new Appointment {
+            AppointmentDateTime = rounded
+        });
+    }
+
+    [HttpPost("/appointments")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> CreateAppointment(Appointment model)
+    {
+        if (!ModelState.IsValid)
+        {
+            return View("Index", model);
+        }
+
+        var utcAppointmentTime = DateTimeHelper.UkLocalToUtc(model.AppointmentDateTime);
+        var nowUtc = DateTime.UtcNow;
+
+        var appointment = new Appointment
+        {
+            Name = model.Name,
+            AppointmentDateTime = utcAppointmentTime,
+            Description = model.Description,
+            ContactNumber = model.ContactNumber,
+            Email = model.Email,
+            Approved = false,
+            CreatedAt = nowUtc,
+            UpdatedAt = nowUtc
+        };
+
+        _context.Appointments.Add(appointment);
+        await _context.SaveChangesAsync();
+
+        appointment.AppointmentReference = $"APT-{DateTime.UtcNow:yyyyMMdd}-{appointment.Id:D3}";
+        await _context.SaveChangesAsync();
+
+        return RedirectToAction(nameof(Confirmation), new { id = appointment.Id });
+    }
+
+    [HttpGet("/appointments/confirmation/{id:long}")]
+    public async Task<IActionResult> Confirmation(long id)
+    {
+        var appointment = await _context.Appointments.FindAsync(id);
+        if (appointment is null)
+        {
+            return NotFound();
+        }
+
+        return View(appointment);
     }
 
     public IActionResult Privacy()
     {
         return View();
-    }
-
-    [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
-    public IActionResult Error()
-    {
-        return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
     }
 }

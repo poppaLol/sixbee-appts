@@ -1,8 +1,53 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿@model SixBee.Appointments.Models.Appointment
+
+@{
+    ViewData["Title"] = "Book Appointment";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<h1>Book Appointment</h1>
+
+<p>
+    Please complete the form below to request an appointment.
+</p>
+
+<form method="post" asp-action="CreateAppointment">
+    @Html.AntiForgeryToken()
+
+    <div style="margin-bottom: 1rem;">
+        <label asp-for="Name"></label><br />
+        <input asp-for="Name" />
+        <span asp-validation-for="Name" style="color:red;"></span>
+    </div>
+
+    <div style="margin-bottom: 1rem;">
+        <label asp-for="AppointmentDateTime"></label><br />
+        <input asp-for="AppointmentDateTime" type="datetime-local" />
+        <span asp-validation-for="AppointmentDateTime" style="color:red;"></span>
+    </div>
+
+    <div style="margin-bottom: 1rem;">
+        <label asp-for="Description"></label><br />
+        <textarea asp-for="Description" rows="4" cols="50"></textarea>
+        <span asp-validation-for="Description" style="color:red;"></span>
+    </div>
+
+    <div style="margin-bottom: 1rem;">
+        <label asp-for="ContactNumber"></label><br />
+        <input asp-for="ContactNumber" />
+        <span asp-validation-for="ContactNumber" style="color:red;"></span>
+    </div>
+
+    <div style="margin-bottom: 1rem;">
+        <label asp-for="Email"></label><br />
+        <input asp-for="Email" />
+        <span asp-validation-for="Email" style="color:red;"></span>
+    </div>
+
+    <button type="submit">Submit Appointment Request</button>
+</form>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

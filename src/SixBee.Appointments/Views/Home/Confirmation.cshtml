@@ -1,0 +1,48 @@
+@model SixBee.Appointments.Models.Appointment
+@using SixBee.Appointments.Utils
+
+@{
+    ViewData["Title"] = "Appointment Request Submitted";
+}
+
+<h1>Appointment Request Submitted</h1>
+
+<p>Your appointment request has been received.</p>
+
+<p>
+    <strong>Appointment Reference:</strong>
+    @Model.AppointmentReference
+</p>
+
+<p>
+    <strong>Name:</strong>
+    @Model.Name
+</p>
+
+<p>
+    <strong>Appointment Date and Time:</strong>
+    @DateTimeHelper.UtcToUkLocal(Model.AppointmentDateTime).ToString("dd MMM yyyy HH:mm")
+</p>
+
+<p>
+    <strong>Description:</strong>
+    @Model.Description
+</p>
+
+<p>
+    <strong>Contact Number:</strong>
+    @Model.ContactNumber
+</p>
+
+<p>
+    <strong>Email Address:</strong>
+    @Model.Email
+</p>
+
+<p>
+    The practice will review your request.
+</p>
+
+<p>
+    <a href="/">Book another appointment</a>
+</p>
