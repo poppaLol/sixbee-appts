@@ -4,47 +4,63 @@
     ViewData["Title"] = "Book Appointment";
 }
 
-<h1>Book Appointment</h1>
-
-<p>
-    Please complete the form below to request an appointment.
-</p>
-
-<form method="post" asp-action="CreateAppointment">
-    @Html.AntiForgeryToken()
-
-    <div style="margin-bottom: 1rem;">
-        <label asp-for="Name"></label><br />
-        <input asp-for="Name" />
-        <span asp-validation-for="Name" style="color:red;"></span>
+<div class="mx-auto max-w-2xl">
+    <div class="mb-8">
+        <h1 class="text-3xl font-bold tracking-tight text-slate-900">Book Appointment</h1>
+        <p class="mt-2 text-sm text-slate-600">
+            Complete the form below to request an appointment with the practice.
+        </p>
     </div>
 
-    <div style="margin-bottom: 1rem;">
-        <label asp-for="AppointmentDateTime"></label><br />
-        <input asp-for="AppointmentDateTime" type="datetime-local" />
-        <span asp-validation-for="AppointmentDateTime" style="color:red;"></span>
-    </div>
+    <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <form method="post" asp-action="CreateAppointment" class="space-y-6">
+            @Html.AntiForgeryToken()
 
-    <div style="margin-bottom: 1rem;">
-        <label asp-for="Description"></label><br />
-        <textarea asp-for="Description" rows="4" cols="50"></textarea>
-        <span asp-validation-for="Description" style="color:red;"></span>
-    </div>
+            <div>
+                <label asp-for="Name" class="mb-2 block text-sm font-medium text-slate-700"></label>
+                <input asp-for="Name" class="block w-full rounded-xl border border-slate-300 px-3 py-2 text-sm shadow-sm focus:border-slate-500 focus:outline-none focus:ring-2 focus:ring-slate-200" />
+                <span asp-validation-for="Name" class="mt-1 block text-sm text-red-600"></span>
+            </div>
 
-    <div style="margin-bottom: 1rem;">
-        <label asp-for="ContactNumber"></label><br />
-        <input asp-for="ContactNumber" />
-        <span asp-validation-for="ContactNumber" style="color:red;"></span>
-    </div>
+            <div>
+                <label asp-for="AppointmentDateTime" class="mb-2 block text-sm font-medium text-slate-700"></label>
+                <input asp-for="AppointmentDateTime"
+                       type="datetime-local"
+                       class="block w-full rounded-xl border border-slate-300 px-3 py-2 text-sm shadow-sm focus:border-slate-500 focus:outline-none focus:ring-2 focus:ring-slate-200" />
+                <span asp-validation-for="AppointmentDateTime" class="mt-1 block text-sm text-red-600"></span>
+            </div>
 
-    <div style="margin-bottom: 1rem;">
-        <label asp-for="Email"></label><br />
-        <input asp-for="Email" />
-        <span asp-validation-for="Email" style="color:red;"></span>
-    </div>
+            <div>
+                <label asp-for="Description" class="mb-2 block text-sm font-medium text-slate-700"></label>
+                <textarea asp-for="Description" rows="4" class="block w-full rounded-xl border border-slate-300 px-3 py-2 text-sm shadow-sm focus:border-slate-500 focus:outline-none focus:ring-2 focus:ring-slate-200"></textarea>
+                <span asp-validation-for="Description" class="mt-1 block text-sm text-red-600"></span>
+            </div>
 
-    <button type="submit">Submit Appointment Request</button>
-</form>
+            <div>
+                <label asp-for="ContactNumber" class="mb-2 block text-sm font-medium text-slate-700"></label>
+                <input asp-for="ContactNumber" class="block w-full rounded-xl border border-slate-300 px-3 py-2 text-sm shadow-sm focus:border-slate-500 focus:outline-none focus:ring-2 focus:ring-slate-200" />
+                <span asp-validation-for="ContactNumber" class="mt-1 block text-sm text-red-600"></span>
+            </div>
+
+            <div>
+                <label asp-for="Email" class="mb-2 block text-sm font-medium text-slate-700"></label>
+                <input asp-for="Email" class="block w-full rounded-xl border border-slate-300 px-3 py-2 text-sm shadow-sm focus:border-slate-500 focus:outline-none focus:ring-2 focus:ring-slate-200" />
+                <span asp-validation-for="Email" class="mt-1 block text-sm text-red-600"></span>
+            </div>
+
+            <div class="flex items-center justify-between gap-4 pt-2">
+                <a href="/admin/login" class="text-sm font-medium text-slate-600 hover:text-slate-900">
+                    Admin Login
+                </a>
+
+                <button type="submit"
+                        class="inline-flex items-center rounded-xl bg-slate-900 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-slate-800">
+                    Submit Appointment Request
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
 
 @section Scripts {
     @{

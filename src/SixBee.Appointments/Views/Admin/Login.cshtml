@@ -4,32 +4,52 @@
     ViewData["Title"] = "Admin Login";
 }
 
-<h1>Admin Login</h1>
-
-@if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
-{
-    <div style="color: red; margin-bottom: 1rem;">
-        @Model.ErrorMessage
-    </div>
-}
-
-<form method="post" asp-action="Login">
-    @Html.AntiForgeryToken()
-
-    <div style="margin-bottom: 1rem;">
-        <label asp-for="Email"></label><br />
-        <input asp-for="Email" />
-        <span asp-validation-for="Email" style="color: red;"></span>
+<div class="mx-auto max-w-md">
+    <div class="mb-8 text-center">
+        <h1 class="text-3xl font-bold tracking-tight text-slate-900">Admin Login</h1>
+        <p class="mt-2 text-sm text-slate-600">
+            Sign in to manage patient appointments.
+        </p>
     </div>
 
-    <div style="margin-bottom: 1rem;">
-        <label asp-for="Password"></label><br />
-        <input asp-for="Password" />
-        <span asp-validation-for="Password" style="color: red;"></span>
-    </div>
+    <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        @if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+        {
+            <div class="mb-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                @Model.ErrorMessage
+            </div>
+        }
 
-    <button type="submit">Login</button>
-</form>
+        <form method="post" asp-action="Login" class="space-y-6">
+            @Html.AntiForgeryToken()
+
+            <div>
+                <label asp-for="Email" class="mb-2 block text-sm font-medium text-slate-700"></label>
+                <input asp-for="Email"
+                       class="block w-full rounded-xl border border-slate-300 px-3 py-2 text-sm shadow-sm focus:border-slate-500 focus:outline-none focus:ring-2 focus:ring-slate-200" />
+                <span asp-validation-for="Email" class="mt-1 block text-sm text-red-600"></span>
+            </div>
+
+            <div>
+                <label asp-for="Password" class="mb-2 block text-sm font-medium text-slate-700"></label>
+                <input asp-for="Password"
+                       class="block w-full rounded-xl border border-slate-300 px-3 py-2 text-sm shadow-sm focus:border-slate-500 focus:outline-none focus:ring-2 focus:ring-slate-200" />
+                <span asp-validation-for="Password" class="mt-1 block text-sm text-red-600"></span>
+            </div>
+
+            <div class="flex items-center justify-between gap-4 pt-2">
+                <a href="/" class="text-sm font-medium text-slate-600 hover:text-slate-900">
+                    Back to booking
+                </a>
+
+                <button type="submit"
+                        class="inline-flex items-center rounded-xl bg-slate-900 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-slate-800">
+                    Login
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
 
 @section Scripts {
     @{

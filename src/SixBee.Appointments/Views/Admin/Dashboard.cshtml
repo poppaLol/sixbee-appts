@@ -1,77 +1,116 @@
 @model List<SixBee.Appointments.Models.Appointment>
+@using SixBee.Appointments.Utils
 
 @{
     ViewData["Title"] = "Admin Dashboard";
 }
 
-<h1>Appointments</h1>
+<div class="space-y-6">
+    <div class="flex items-start justify-between gap-4">
+        <div>
+            <h1 class="text-3xl font-bold tracking-tight text-slate-900">Appointments</h1>
+            <p class="mt-2 text-sm text-slate-600">
+                Logged in as @User.Identity?.Name
+            </p>
+        </div>
 
-<p>Logged in as @User.Identity?.Name</p>
+        <form method="post" asp-action="Logout">
+            @Html.AntiForgeryToken()
+            <button type="submit"
+                    class="inline-flex items-center rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50">
+                Logout
+            </button>
+        </form>
+    </div>
 
-<form method="post" asp-action="Logout" style="margin-bottom: 1rem;">
-    @Html.AntiForgeryToken()
-    <button type="submit">Logout</button>
-</form>
-
-<table border="1" cellpadding="8" cellspacing="0" style="width: 100%;">
-    <thead>
-        <tr>
-            <th>Name</th>
-            <th>Date &amp; Time</th>
-            <th>Description</th>
-            <th>Contact</th>
-            <th>Email</th>
-            <th>Apt. Reference</th>
-            <th>Approved</th>
-            <th>Actions</th>
-        </tr>
-    </thead>
-    <tbody>
-    @if (Model.Any())
-    {
-        foreach (var appt in Model)
-        {
-            <tr style="background-color:@(appt.Approved ? "#d4edda" : "white")">
-                <td>@appt.Name</td>
-                <td>@appt.AppointmentDateTime.ToString("dd MMM yyyy HH:mm")</td>
-                <td>@appt.Description</td>
-                <td>@appt.ContactNumber</td>
-                <td>@appt.Email</td>
-                <td>@appt.AppointmentReference</td>
-                <td>@(appt.Approved ? "✔" : "Pending")</td>
-                <td>
-                    @if (!appt.Approved)
+    <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-slate-200 text-sm">
+                <thead class="bg-slate-50">
+                    <tr class="text-left text-slate-600">
+                        <th class="px-4 py-3 font-medium">Reference</th>
+                        <th class="px-4 py-3 font-medium">Name</th>
+                        <th class="px-4 py-3 font-medium">Date &amp; Time</th>
+                        <th class="px-4 py-3 font-medium">Description</th>
+                        <th class="px-4 py-3 font-medium">Contact</th>
+                        <th class="px-4 py-3 font-medium">Email</th>
+                        <th class="px-4 py-3 font-medium">Status</th>
+                        <th class="px-4 py-3 font-medium">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 bg-white">
+                @if (Model.Any())
+                {
+                    foreach (var appt in Model)
                     {
-                        <form method="post"
-                              asp-action="Approve"
-                              asp-route-id="@appt.Id"
-                              style="display:inline;">
-                            @Html.AntiForgeryToken()
-                            <button type="submit">Approve</button>
-                        </form>
+                        <tr class="@(appt.Approved ? "bg-emerald-50" : "bg-white")">
+                            <td class="px-4 py-3 font-medium text-slate-900">@appt.AppointmentReference</td>
+                            <td class="px-4 py-3 text-slate-700">@appt.Name</td>
+                            <td class="px-4 py-3 text-slate-700">
+                                @DateTimeHelper.UtcToUkLocal(appt.AppointmentDateTime).ToString("dd MMM yyyy HH:mm")
+                            </td>
+                            <td class="px-4 py-3 text-slate-700">@appt.Description</td>
+                            <td class="px-4 py-3 text-slate-700">@appt.ContactNumber</td>
+                            <td class="px-4 py-3 text-slate-700">@appt.Email</td>
+                            <td class="px-4 py-3">
+                                @if (appt.Approved)
+                                {
+                                    <span class="inline-flex rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-medium text-emerald-700">
+                                        Approved
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="inline-flex rounded-full bg-amber-100 px-2.5 py-1 text-xs font-medium text-amber-700">
+                                        Pending
+                                    </span>
+                                }
+                            </td>
+                            <td class="px-4 py-3">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    @if (!appt.Approved)
+                                    {
+                                        <form method="post" asp-action="Approve" asp-route-id="@appt.Id" class="inline">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit"
+                                                    class="inline-flex items-center rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-700">
+                                                Approve
+                                            </button>
+                                        </form>
+                                    }
+
+                                    <a asp-action="Edit"
+                                       asp-route-id="@appt.Id"
+                                       class="inline-flex items-center rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50">
+                                        Edit
+                                    </a>
+
+                                    <form method="post"
+                                          asp-action="Delete"
+                                          asp-route-id="@appt.Id"
+                                          class="inline"
+                                          onsubmit="return confirm('Delete this appointment?');">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit"
+                                                class="inline-flex items-center rounded-lg bg-red-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-red-700">
+                                            Delete
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
                     }
-
-                    <a asp-action="Edit"
-                       asp-route-id="@appt.Id"
-                       style="margin-left: 0.5rem;">Edit</a>
-
-                    <form method="post"
-                          asp-action="Delete"
-                          asp-route-id="@appt.Id"
-                          style="display:inline; margin-left: 0.5rem;"
-                          onsubmit="return confirm('Delete this appointment?');">
-                        @Html.AntiForgeryToken()
-                        <button type="submit">Delete</button>
-                    </form>
-                </td>
-            </tr>
-        }
-    }
-    else
-    {
-        <tr>
-            <td colspan="7">No appointments found.</td>
-        </tr>
-    }
-    </tbody>
-</table>
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="8" class="px-4 py-8 text-center text-slate-500">
+                            No appointments found.
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
