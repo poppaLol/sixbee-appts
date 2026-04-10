@@ -40,6 +40,7 @@ public class AppDbContext : DbContext
             entity.Property(x => x.ApprovedBy).HasColumnName("approved_by");
             entity.Property(x => x.CreatedAt).HasColumnName("created_at");
             entity.Property(x => x.UpdatedAt).HasColumnName("updated_at");
+            entity.Property(x => x.AppointmentReference).HasColumnName("appointment_reference");
         });
     }
 }

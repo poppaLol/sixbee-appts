@@ -10,6 +10,8 @@ public class Appointment
     [StringLength(255)]
     public string Name { get; set; } = string.Empty;
 
+    public string? AppointmentReference { get; set; }
+
     [Required]
     [Display(Name = "Appointment Date and Time (UK time)")]
     public DateTime AppointmentDateTime { get; set; }

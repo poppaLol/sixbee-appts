@@ -21,6 +21,7 @@
             <th>Description</th>
             <th>Contact</th>
             <th>Email</th>
+            <th>Apt. Reference</th>
             <th>Approved</th>
             <th>Actions</th>
         </tr>
@@ -36,6 +37,7 @@
                 <td>@appt.Description</td>
                 <td>@appt.ContactNumber</td>
                 <td>@appt.Email</td>
+                <td>@appt.AppointmentReference</td>
                 <td>@(appt.Approved ? "✔" : "Pending")</td>
                 <td>
                     @if (!appt.Approved)
