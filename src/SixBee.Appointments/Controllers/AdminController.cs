@@ -85,9 +85,50 @@ public class AdminController : Controller
 
     [Authorize]
     [HttpGet("/admin")]
-    public IActionResult Dashboard()
+    public async Task<IActionResult> Dashboard()
     {
-        return View();
+        var appointments = new List<Appointment>();
+
+        await using var conn = _db.OpenConnection();
+
+        await using var cmd = new NpgsqlCommand(@"
+        SELECT 
+            id,
+            name,
+            appointment_datetime,
+            description,
+            contact_number,
+            email,
+            approved,
+            approved_at,
+            approved_by,
+            created_at,
+            updated_at
+        FROM appointments
+        ORDER BY appointment_datetime ASC
+    ", conn);
+
+        await using var reader = await cmd.ExecuteReaderAsync();
+
+        while (await reader.ReadAsync())
+        {
+            appointments.Add(new Appointment
+            {
+                Id = reader.GetInt64(0),
+                Name = reader.GetString(1),
+                AppointmentDateTime = reader.GetDateTime(2),
+                Description = reader.GetString(3),
+                ContactNumber = reader.GetString(4),
+                Email = reader.GetString(5),
+                Approved = reader.GetBoolean(6),
+                ApprovedAt = reader.IsDBNull(7) ? null : reader.GetDateTime(7),
+                ApprovedBy = reader.IsDBNull(8) ? null : reader.GetInt64(8),
+                CreatedAt = reader.GetDateTime(9),
+                UpdatedAt = reader.GetDateTime(10)
+            });
+        }
+
+        return View(appointments);
     }
 
     [Authorize]

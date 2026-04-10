@@ -1,12 +1,40 @@
+@model List<SixBee.Appointments.Models.Appointment>
+
 @{
     ViewData["Title"] = "Admin Dashboard";
 }
 
-<h1>Admin Dashboard</h1>
+<h1>Appointments</h1>
 
-<p>You are logged in as @User.Identity?.Name</p>
+<p>Logged in as @User.Identity?.Name</p>
 
-<form method="post" asp-action="Logout">
+<form method="post" asp-action="Logout" style="margin-bottom: 1rem;">
     @Html.AntiForgeryToken()
     <button type="submit">Logout</button>
 </form>
+
+<table border="1" cellpadding="8" cellspacing="0" style="width: 100%;">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Date & Time</th>
+            <th>Description</th>
+            <th>Contact</th>
+            <th>Email</th>
+            <th>Approved</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var appt in Model)
+        {
+            <tr style="background-color:@(appt.Approved ? "#d4edda" : "white")">
+                <td>@appt.Name</td>
+                <td>@appt.AppointmentDateTime.ToString("dd MMM yyyy HH:mm")</td>
+                <td>@appt.Description</td>
+                <td>@appt.ContactNumber</td>
+                <td>@appt.Email</td>
+                <td>@(appt.Approved ? "✔" : "Pending")</td>
+            </tr>
+        }
+    </tbody>
+</table>
