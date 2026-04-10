@@ -11,7 +11,8 @@ INSERT INTO appointments (
     description,
     contact_number,
     email,
-    approved
+    approved,
+    appointment_reference
 )
 VALUES
 (
@@ -20,7 +21,8 @@ VALUES
     'Routine consultation',
     '07123456789',
     'jane.smith@example.com',
-    FALSE
+    FALSE,
+    'APT-TEST-0001'
 ),
 (
     'Mark Taylor',
@@ -28,5 +30,6 @@ VALUES
     'Follow-up appointment',
     '07987654321',
     'mark.taylor@example.com',
-    TRUE
+    TRUE,
+    'APT-TEST-0002'
 );
